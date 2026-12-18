@@ -56,7 +56,10 @@ jobs:
             [[ "$code" == ._* ]] && continue
             python3 tools/validate-pack.py "${code%.clex}"
           done
+          # Android Clink 2.1.4 cannot read .cpred files or the "neural" field: leave them out.
+          rm -f Lexicons/*.cpred
           python3 tools/build-release-manifest.py "$V" "${{ github.repository }}" out
+          python3 -c "import json;p='out/manifest.json';m=json.load(open(p));[k.pop('neural',None) for k in m['packs']];json.dump(m,open(p,'w'),separators=(',',':'))"
       - name: Stage release assets without changing production latest
         env:
           GH_TOKEN: ${{ github.token }}
