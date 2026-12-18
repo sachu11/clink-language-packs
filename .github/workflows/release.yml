@@ -58,6 +58,8 @@ jobs:
           done
           # Android Clink 2.1.4 cannot read .cpred files or the "neural" field: leave them out.
           rm -f Lexicons/*.cpred
+          # Only publish English, Chinese and Urdu.
+          find Lexicons -mindepth 1 -maxdepth 1 ! -name 'en.*' ! -name 'zh.*' ! -name 'ur.*' ! -name LICENSE -exec rm -rf {} +
           python3 tools/build-release-manifest.py "$V" "${{ github.repository }}" out
           python3 -c "import json;p='out/manifest.json';m=json.load(open(p));[k.pop('neural',None) for k in m['packs']];json.dump(m,open(p,'w'),separators=(',',':'))"
       - name: Stage release assets without changing production latest
